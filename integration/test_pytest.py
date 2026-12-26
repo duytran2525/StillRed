@@ -62,6 +62,11 @@ class PytestReports(unittest.TestCase):
                 self.assertEqual(load(reports).unresolved, [])
 
     def test_failure_skip_duplicate_and_pass(self):
+        for family in ("xunit1", "xunit2"):
+            with self.subTest(junit_family=family):
+                self._check_failure_skip_duplicate_and_pass(family)
+
+    def _check_failure_skip_duplicate_and_pass(self, family):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "pytest.ini").write_text("[pytest]\n", encoding="utf8")
@@ -87,6 +92,8 @@ class PytestReports(unittest.TestCase):
                         "-q",
                         "--tb=no",
                         "--keep-duplicates",
+                        "-o",
+                        f"junit_family={family}",
                         f"--junitxml=reports/{number}.xml",
                         *files,
                     ],
